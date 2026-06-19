@@ -1,0 +1,737 @@
+---
+import Layout from './Layout.astro';
+import LetraBadge from '../components/LetraBadge.astro';
+import { formatTipo } from '../utils/debates';
+import type { Intervencion } from '../utils/debates';
+
+interface Props {
+  title: string;
+  description?: string;
+  slug: string;
+  debateTitulo: string;
+  postura: string;
+  posturaTitulo?: string;
+  intervencionActual: string;
+  tipo: string;
+  invTitulo?: string;
+  otraPostura?: { letra: string; titulo: string };
+  todasIntervenciones: Intervencion[];
+  headings: { depth: number; slug: string; text: string }[];
+  prev?: Intervencion | null;
+  next?: Intervencion | null;
+}
+
+const {
+  title, description,
+  slug, debateTitulo,
+  postura, posturaTitulo,
+  intervencionActual, tipo, invTitulo,
+  otraPostura,
+  todasIntervenciones,
+  headings,
+  prev, next,
+} = Astro.props;
+
+const tipoLabel = formatTipo(tipo, invTitulo);
+const pageHeadings = headings.filter(h => h.depth <= 3);
+---
+
+<Layout title={title} description={description}>
+  <div class="iv-wrap">
+
+    <!-- ── Main ────────────────────────────────────────────────── -->
+    <main class="iv-main">
+      <nav class="iv-topnav">
+        <a href={`/debate/${slug}/${postura}`} class="iv-back">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+          {posturaTitulo ?? postura}
+        </a>
+        {otraPostura && (
+          <a href={`/debate/${slug}/${otraPostura.letra}`} class="iv-otra" data-letra={otraPostura.letra}>
+            <span>Postura {otraPostura.letra}</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </a>
+        )}
+      </nav>
+
+      <header class="iv-header" data-letra={postura}>
+        <LetraBadge letra={postura} />
+        <div class="iv-header-text">
+          <div class="iv-breadcrumb">
+            <a href={`/debate/${slug}`} class="iv-breadcrumb-link">{debateTitulo}</a>
+            <span class="iv-breadcrumb-sep" aria-hidden="true">/</span>
+            <a href={`/debate/${slug}/${postura}`} class="iv-breadcrumb-link">{posturaTitulo}</a>
+            <span class="iv-breadcrumb-sep" aria-hidden="true">/</span>
+            <span class="iv-breadcrumb-current">{tipoLabel}</span>
+          </div>
+          {invTitulo && <h1 class="iv-titulo">{invTitulo}</h1>}
+        </div>
+      </header>
+
+      <article class="iv-article">
+        <slot />
+      </article>
+
+      <nav class="iv-botnav">
+        {prev ? (
+          <a href={`/debate/${slug}/${postura}/${prev.intervencion}`} class="iv-navlink">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M12 5l-7 7 7 7"/>
+            </svg>
+            <span>{formatTipo(prev.tipo, prev.titulo)}</span>
+          </a>
+        ) : <div />}
+        {next ? (
+          <a href={`/debate/${slug}/${postura}/${next.intervencion}`} class="iv-navlink">
+            <span>{formatTipo(next.tipo, next.titulo)}</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </a>
+        ) : <div />}
+      </nav>
+    </main>
+
+    <!-- ── Aside ────────────────────────────────────────────────── -->
+    <aside class="iv-aside" id="iv-aside">
+      <button class="iv-aside-close" id="iv-aside-close" aria-label="Cerrar índice">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <!-- Debate TOC -->
+      <section class="iv-aside-block">
+        <h2 class="iv-aside-label">En este debate</h2>
+        <nav class="iv-toc-debate">
+          {todasIntervenciones.map(inv => {
+            const isActive = inv.postura === postura && inv.intervencion === intervencionActual;
+            return (
+              <a
+                href={`/debate/${slug}/${inv.postura}/${inv.intervencion}`}
+                class:list={["iv-toc-item", { "is-active": isActive }]}
+                data-letra={inv.postura}
+                aria-current={isActive ? "page" : undefined}
+              >
+                <span class="iv-toc-letra">{inv.postura}</span>
+                <span class="iv-toc-label">{formatTipo(inv.tipo, inv.titulo)}</span>
+              </a>
+            );
+          })}
+        </nav>
+      </section>
+
+      <!-- Page TOC -->
+      {pageHeadings.length > 0 && (
+        <section class="iv-aside-block">
+          <h2 class="iv-aside-label">En esta página</h2>
+          <nav id="iv-toc-page" class="iv-toc-page">
+            {pageHeadings.map(h => (
+              <a href={`#${h.slug}`} class="iv-toc-page-item" data-depth={h.depth}>
+                {h.text}
+              </a>
+            ))}
+          </nav>
+        </section>
+      )}
+    </aside>
+
+    <!-- Mobile overlay -->
+    <div class="iv-overlay" id="iv-overlay" aria-hidden="true"></div>
+  </div>
+
+  <!-- Mobile FAB -->
+  <button class="iv-fab" id="iv-fab" aria-label="Abrir índice" aria-expanded="false">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="3" y1="6" x2="21" y2="6"/>
+      <line x1="3" y1="12" x2="21" y2="12"/>
+      <line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+  </button>
+</Layout>
+
+<style>
+  /* ── Grid ───────────────────────────────────────────────────────── */
+  .iv-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 248px;
+    grid-template-areas: "main aside";
+    gap: clamp(2rem, 4vw, 3.5rem);
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2rem);
+    padding-block: clamp(2rem, 5vw, 3.5rem);
+    align-items: start;
+  }
+
+  .iv-main { grid-area: main; min-width: 0; }
+
+  .iv-aside {
+    grid-area: aside;
+    position: sticky;
+    top: calc(56px + 1.5rem);
+    max-height: calc(100dvh - 56px - 3rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  /* ── Top nav ────────────────────────────────────────────────────── */
+  .iv-topnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .iv-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: color var(--transition);
+    text-decoration: none;
+  }
+  .iv-back:hover { color: var(--accent); }
+
+  .iv-otra {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding: 0.375rem 0.875rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: color var(--transition), border-color var(--transition), background var(--transition);
+    text-decoration: none;
+  }
+  .iv-otra:hover {
+    color: var(--postura-color, var(--text-primary));
+    border-color: var(--postura-border, var(--border-strong));
+    background: var(--postura-bg, var(--surface-2));
+  }
+
+  /* ── Header ─────────────────────────────────────────────────────── */
+  .iv-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .iv-header-text { flex: 1; min-width: 0; }
+
+  .iv-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .iv-breadcrumb-link { color: var(--accent); text-decoration: none; }
+  .iv-breadcrumb-link:hover { text-decoration: underline; }
+  .iv-breadcrumb-sep { color: var(--border-strong); }
+  .iv-breadcrumb-current { color: var(--text-secondary); }
+
+  .iv-titulo {
+    font-family: var(--font-serif);
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  /* ── Article prose ──────────────────────────────────────────────── */
+  .iv-article {
+    max-width: 72ch;
+    margin-bottom: 2.5rem;
+  }
+
+  .iv-article :global(h2) {
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    font-weight: 700;
+    margin-top: 2.25rem;
+    margin-bottom: 0.875rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-primary);
+  }
+
+  .iv-article :global(h3) {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 1.5rem;
+    margin-bottom: 0.625rem;
+    color: var(--text-primary);
+  }
+
+  .iv-article :global(p) {
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+  }
+
+  .iv-article :global(blockquote) {
+    border-left: 3px solid var(--accent);
+    margin: 1.25rem 0;
+    padding: 0.75rem 1.25rem;
+    background: var(--accent-light);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    color: var(--text-secondary);
+    font-style: italic;
+  }
+
+  .iv-article :global(strong) {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .iv-article :global(a) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color var(--transition);
+  }
+  .iv-article :global(a:hover) { color: var(--accent-mid); }
+
+  .iv-article :global(ul) {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.75;
+  }
+
+  .iv-article :global(ul > li) {
+    padding-left: 1.25rem;
+    position: relative;
+  }
+
+  .iv-article :global(ul > li::before) {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .iv-article :global(ol) {
+    list-style: none;
+    padding-left: 0;
+    counter-reset: iv-ol;
+    margin-bottom: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .iv-article :global(ol > li) {
+    counter-increment: iv-ol;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .iv-article :global(ol > li:last-child) { border-bottom: none; }
+
+  .iv-article :global(ol > li::before) {
+    content: counter(iv-ol);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-light);
+    min-width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.175rem;
+  }
+
+  /* ── Math (Typst → SVG inline) ─────────────────────────────────── */
+  /* Display math handled globally via .math-block in Layout.astro  */
+  .iv-article :global(svg.typst-doc:not([style*="display:block"])) {
+    --glyph_fill: var(--text-primary);
+    --glyph_stroke: none;
+    vertical-align: middle;
+  }
+
+  /* ── Footnotes (GFM) ────────────────────────────────────────────── */
+  .iv-article :global([data-footnotes]) {
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .iv-article :global([data-footnotes] > h2) {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin: 0 0 0.75rem;
+    padding: 0;
+    border: none;
+  }
+
+  .iv-article :global([data-footnotes] ol) {
+    counter-reset: none;
+    gap: 0;
+    margin: 0;
+  }
+
+  .iv-article :global([data-footnotes] ol > li) {
+    counter-increment: none;
+    display: list-item;
+    list-style: decimal;
+    list-style-position: outside;
+    padding: 0.25rem 0 0.25rem 0.5rem;
+    font-size: 0.8125rem;
+    border-bottom: none;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .iv-article :global([data-footnotes] ol > li::before) {
+    display: none;
+  }
+
+  .iv-article :global([data-footnotes] ol) {
+    padding-left: 1.5rem;
+  }
+
+  .iv-article :global([data-footnotes] a) {
+    color: var(--accent);
+  }
+
+  /* Footnote superscript links in text */
+  .iv-article :global(sup a) {
+    color: var(--accent);
+    font-size: 0.6875em;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 0 0.1em;
+    scroll-margin-top: calc(56px + 1rem);
+  }
+  .iv-article :global(sup a:hover) { text-decoration: underline; }
+
+  /* ── Bibliografía ───────────────────────────────────────────────── */
+  .iv-article :global(.biblio),
+  .iv-article :global(h2 + ul[data-biblio]),
+  .iv-article :global(h2:has(+ ul)) {
+    /* handled via section heading */
+  }
+
+  .iv-article :global(.biblio ol),
+  .iv-article :global(.biblio ul) {
+    counter-reset: none;
+    gap: 0.5rem;
+    list-style: none;
+    padding-left: 1.5rem;
+  }
+
+  .iv-article :global(.biblio li) {
+    display: list-item;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    padding: 0.375rem 0;
+    border-bottom: none;
+    text-indent: -1.5rem;
+  }
+
+  .iv-article :global(.biblio li::before) { display: none; }
+
+  /* ── Bottom nav ──────────────────────────────────────────────────── */
+  .iv-botnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .iv-navlink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: color var(--transition), border-color var(--transition);
+    text-decoration: none;
+  }
+  .iv-navlink:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  /* ── Aside ───────────────────────────────────────────────────────── */
+  .iv-aside-close { display: none; }
+
+  .iv-aside-block { margin-bottom: 1.75rem; }
+  .iv-aside-block:last-child { margin-bottom: 0; }
+
+  .iv-aside-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 0.625rem;
+  }
+
+  /* Debate TOC */
+  .iv-toc-debate {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .iv-toc-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    transition: background var(--transition);
+  }
+  .iv-toc-item:last-child { border-bottom: none; }
+  .iv-toc-item:hover { background: var(--surface-2); }
+
+  .iv-toc-item.is-active {
+    background: var(--postura-bg, var(--accent-faint));
+  }
+
+  .iv-toc-letra {
+    font-size: 0.5625rem;
+    font-weight: 700;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    transition: background var(--transition), color var(--transition);
+  }
+
+  .iv-toc-item[data-letra] .iv-toc-letra {
+    background: var(--postura-bg);
+    border-color: var(--postura-border-strong);
+    color: var(--postura-color);
+  }
+
+  .iv-toc-item.is-active .iv-toc-letra {
+    background: var(--postura-color, var(--accent));
+    border-color: var(--postura-color, var(--accent));
+    color: #fff;
+  }
+
+  .iv-toc-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    line-height: 1.3;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .iv-toc-item.is-active .iv-toc-label {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* Page TOC */
+  .iv-toc-page {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .iv-toc-page-item {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    line-height: 1.4;
+    border-left: 2px solid transparent;
+    transition: color var(--transition), background var(--transition), border-color var(--transition);
+  }
+  .iv-toc-page-item[data-depth="3"] { padding-left: 1.25rem; }
+  .iv-toc-page-item:hover {
+    color: var(--text-primary);
+    background: var(--surface-2);
+  }
+  .iv-toc-page-item.is-active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: var(--accent-faint);
+  }
+
+  /* ── Mobile overlay ──────────────────────────────────────────────── */
+  .iv-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+    background: rgba(0,0,0,0.3);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+  .iv-overlay.is-active { display: block; }
+
+  /* ── FAB ─────────────────────────────────────────────────────────── */
+  .iv-fab {
+    display: none;
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 51;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.08);
+    transition: background var(--transition), transform var(--transition);
+  }
+  .iv-fab:hover {
+    background: var(--accent-mid);
+    transform: scale(1.05);
+  }
+
+  /* ── Mobile breakpoint ───────────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .iv-wrap {
+      grid-template-columns: 1fr;
+      grid-template-areas: "main";
+    }
+
+    .iv-fab { display: flex; }
+
+    .iv-aside {
+      position: fixed;
+      top: 0;
+      right: -320px;
+      bottom: 0;
+      width: min(320px, 85vw);
+      max-height: none;
+      overflow-y: auto;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 1.25rem;
+      z-index: 50;
+      transition: right 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .iv-aside.is-open { right: 0; }
+
+    .iv-aside-close {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      margin-left: auto;
+      margin-bottom: 1.25rem;
+      border: none;
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: background var(--transition);
+    }
+    .iv-aside-close:hover { background: var(--border); }
+  }
+</style>
+
+<script>
+  // Mobile aside toggle
+  const fab    = document.getElementById('iv-fab');
+  const aside  = document.getElementById('iv-aside');
+  const overlay = document.getElementById('iv-overlay');
+  const closeBtn = document.getElementById('iv-aside-close');
+
+  const open  = () => { aside?.classList.add('is-open'); overlay?.classList.add('is-active'); fab?.setAttribute('aria-expanded', 'true'); };
+  const close = () => { aside?.classList.remove('is-open'); overlay?.classList.remove('is-active'); fab?.setAttribute('aria-expanded', 'false'); };
+
+  fab?.addEventListener('click', open);
+  overlay?.addEventListener('click', close);
+  closeBtn?.addEventListener('click', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+  // Auto-scroll active debate TOC item into view
+  document.querySelector('.iv-toc-item.is-active')?.scrollIntoView({ block: 'nearest' });
+
+  // Page TOC: active heading on scroll
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('#iv-toc-page a'));
+  if (tocLinks.length) {
+    const targets = tocLinks
+      .map(a => document.getElementById(a.getAttribute('href')?.slice(1) ?? ''))
+      .filter(Boolean) as HTMLElement[];
+
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          tocLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === `#${id}`));
+          break;
+        }
+      }
+    }, { rootMargin: '-10% 0px -80% 0px', threshold: 0 });
+
+    targets.forEach(el => observer.observe(el));
+  }
+</script>

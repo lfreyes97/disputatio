@@ -1,0 +1,77 @@
+---
+entryType: ponencia
+debate: regulacion-redes
+postura: A
+intervencion: apertura
+tipo: apertura
+orden: 1
+titulo: "Apertura"
+---
+
+import Cita from '../../../components/debate/Cita.astro';
+
+## Términos y definiciones
+
+Antes de argumentar, fijo los términos que usaré a lo largo del debate:
+
+- **Regulación estatal**: marco legal que impone obligaciones a plataformas digitales sobre moderación de contenido, sin ejercer control editorial directo del estado.
+- **Contenido dañino**: discurso que incita a la violencia, desinformación que pone en riesgo la salud pública, o contenido ilegal según legislación vigente[^1].
+- **Libertad de expresión**: derecho a expresar opiniones sin interferencia estatal arbitraria — *no* el derecho a difundir contenido ilegal sin consecuencias.
+
+La distinción clave: regular **plataformas** (intermediarios) es diferente a regular **el discurso** de personas.
+
+## Exposición de postura
+
+La desinformación y el discurso de odio se propagan sin control en redes sociales. La autorregulación de plataformas ha fracasado sistemáticamente[^2]. El estado debe establecer **marcos legales claros** que obliguen a las empresas a moderar contenido dañino.
+
+<Cita id="arg-central" autor="Sunstein, C." fuente="Republic.com 2.0, 2007">
+  Las plataformas digitales no son espacios neutrales. Sus algoritmos amplifican
+  activamente el contenido que genera más engagement, independientemente de su
+  veracidad o daño potencial.
+</Cita>
+
+La estructura lógica del argumento central:
+
+$$
+forall p in "Plataformas" (
+  "Amplifica"(p, c) and "Dañino"(c) -> "Responsable"(p, c)
+)
+$$
+
+$$
+"Responsable"(p, c) and not "Autorregula"(p) -> "IntervieneEstado"(p)
+$$
+
+Por modus ponens[^3]: si las plataformas amplifican contenido dañino y no se autorregulan, el estado debe intervenir.
+
+## Ejemplo ilustrativo
+
+Alemania implementó la *NetzDG* (2017): obliga a plataformas con más de 2 millones de usuarios a eliminar contenido ilegal en 24 horas bajo pena de multas de hasta €50M. Resultados[^4]:
+
+- Reducción del 75% en publicaciones de incitación al odio en plataformas reguladas
+- Sin evidencia de censura masiva de contenido político legítimo
+- Supervisión judicial independiente mantuvo el equilibrio libertad/protección
+
+Esto muestra que $"Regulación"(p) -> not "Censura"(p)$ es empíricamente sostenible.
+
+## Preguntas para refutación
+
+1. ¿Quién define exactamente qué constituye "desinformación" en tu postura, y mediante qué mecanismo?
+2. Si las plataformas no regulan y el estado tampoco interviene, ¿qué mecanismo concreto propones para limitar contenido que incita a la violencia?
+3. ¿Reconoces que la autorregulación de Meta y X/Twitter ha sido consistentemente insuficiente según auditorías independientes?
+
+## Referencias
+
+<div class="biblio">
+
+1. Bundesministerium der Justiz. (2017). *Gesetz zur Verbesserung der Rechtsdurchsetzung in sozialen Netzwerken*. BGBl. I S. 3352.
+2. Sunstein, C. R. (2007). *Republic.com 2.0*. Princeton University Press.
+3. European Commission. (2022). *Digital Services Act*. Regulation (EU) 2022/2065.
+4. Reuters Institute. (2023). *Digital News Report*. University of Oxford.
+
+</div>
+
+[^1]: Incluyendo pero no limitado a: apología del terrorismo, CSAM, incitación al odio racial o étnico según el marco jurídico aplicable.
+[^2]: Ver informes de auditoría independiente de la plataforma Facebook (2021) encargados por la propia empresa, que revelaron fallas sistemáticas en moderación de contenido en idiomas minoritarios.
+[^3]: $P, P -> Q tack.r Q$ — si las premisas son verdaderas, la conclusión necesariamente lo es.
+[^4]: Datos del informe Bertelsmann Stiftung (2019): *Hate Speech on Social Media*.

@@ -1,0 +1,299 @@
+---
+import DebateLayout from '../../layouts/DebateLayout.astro';
+import { getIntervenciones, formatTipo } from '../../utils/debates';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('debate', (e: any) => e.data.entryType === 'debate');
+  return entries.map((e: any) => ({ params: { slug: e.data.slug } }));
+}
+
+const { slug } = Astro.params;
+const entries = await getCollection('debate', (e: any) => e.data.entryType === 'debate');
+const entry = entries.find((e: any) => e.data.slug === slug);
+
+if (!entry) {
+  return Astro.redirect('/debates', 404);
+}
+
+const debate = entry.data;
+const { Content } = await render(entry as any);
+const intervenciones = await getIntervenciones(slug!);
+---
+
+<DebateLayout title={`${debate.titulo} — Disputatio`} description={debate.descripcion}>
+  <header class="debate-header">
+    <a href="/debates" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+      </svg>
+      Debates
+    </a>
+    <div class="debate-meta">
+      <time class="debate-date" datetime={debate.fecha}>{debate.fecha}</time>
+    </div>
+    <h1 class="debate-titulo">{debate.titulo}</h1>
+    {debate.descripcion && <p class="debate-descripcion">{debate.descripcion}</p>}
+  </header>
+
+  <!-- MDX body: normas, moderador, referencias, etc. -->
+  <div class="debate-body">
+    <Content />
+  </div>
+
+  <!-- TOC: Posturas + intervenciones -->
+  <section class="toc-section" aria-label="Índice de intervenciones">
+    <h2 class="section-label">Índice</h2>
+    <div class="toc-body">
+      {debate.posturas.map((p: any) => {
+        const pIntervenciones = intervenciones.filter(i => i.postura === p.letra);
+        return (
+          <div class="toc-postura" data-letra={p.letra}>
+            <a href={`/debate/${slug}/${p.letra}`} class="toc-postura-head">
+              <span class="toc-postura-letra">{p.letra}</span>
+              <span class="toc-postura-titulo">{p.titulo}</span>
+              <svg class="toc-postura-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18l6-6-6-6"/>
+              </svg>
+            </a>
+            {pIntervenciones.map((inv, i) => (
+              <a href={`/debate/${slug}/${p.letra}/${inv.intervencion}`} class="toc-item">
+                <span class="toc-item-num">{i + 1}</span>
+                <span class="toc-item-label">{formatTipo(inv.tipo, inv.titulo)}</span>
+              </a>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- Calendario -->
+  <section class="cal-section" aria-label="Calendario de rondas">
+    <h2 class="section-label">Calendario</h2>
+    <div class="cal-body">
+      {debate.rondas.map((r: any) => (
+        <div class="cal-item">
+          <span class="cal-numero">Ronda {r.numero}</span>
+          <span class="cal-fechas">
+            <time datetime={r.apertura}>{r.apertura}</time>
+            <span class="cal-sep" aria-hidden="true">—</span>
+            <time datetime={r.cierre}>{r.cierre}</time>
+          </span>
+        </div>
+      ))}
+    </div>
+  </section>
+</DebateLayout>
+
+<style>
+  /* ── Header ────────────────────────────────────────────────────── */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 1.25rem;
+    transition: color var(--transition);
+  }
+  .back-link:hover { color: var(--accent); }
+
+  .debate-header {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .debate-meta { margin-bottom: 0.625rem; }
+
+  .debate-date {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.02em;
+  }
+
+  .debate-titulo {
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .debate-descripcion {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    max-width: 62ch;
+  }
+
+  /* ── Section label (shared) ────────────────────────────────────── */
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 0.875rem;
+  }
+
+  section {
+    margin-bottom: 2.25rem;
+  }
+
+  /* ── MDX body ─────────────────────────────────────────────────── */
+  .debate-body {
+    margin-bottom: 2.25rem;
+  }
+
+  /* ── TOC ───────────────────────────────────────────────────────── */
+  .toc-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 560px) {
+    .toc-body { grid-template-columns: 1fr; }
+  }
+
+  .toc-postura {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .toc-postura[data-letra] {
+    border-color: var(--postura-border);
+  }
+
+  .toc-postura-head {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.875rem 1rem;
+    background: var(--surface-2);
+    text-decoration: none;
+    transition: background var(--transition);
+  }
+
+  .toc-postura[data-letra] .toc-postura-head {
+    background: var(--postura-bg);
+  }
+
+  .toc-postura[data-letra] .toc-postura-head:hover {
+    filter: brightness(0.96);
+  }
+
+  .toc-postura-letra {
+    width: 1.75rem;
+    height: 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--postura-border-strong, var(--border));
+    color: var(--postura-color, var(--text-secondary));
+    flex-shrink: 0;
+  }
+
+  .toc-postura-titulo {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .toc-postura-arrow {
+    color: var(--postura-color, var(--text-muted));
+    flex-shrink: 0;
+    opacity: 0.6;
+    transition: transform var(--transition);
+  }
+
+  .toc-postura-head:hover .toc-postura-arrow {
+    transform: translateX(2px);
+    opacity: 1;
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    border-top: 1px solid var(--border);
+    transition: background var(--transition);
+    text-decoration: none;
+  }
+
+  .toc-item:hover {
+    background: var(--surface-2);
+  }
+
+  .toc-item-num {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--postura-color, var(--text-secondary));
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+    flex-shrink: 0;
+    width: 1rem;
+    text-align: right;
+  }
+
+  .toc-item-label {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    transition: color var(--transition);
+  }
+
+  .toc-item:hover .toc-item-label {
+    color: var(--postura-color, var(--accent));
+  }
+
+  /* ── Calendario ────────────────────────────────────────────────── */
+  .cal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .cal-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .cal-numero {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 5rem;
+  }
+
+  .cal-fechas {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .cal-sep {
+    color: var(--border-strong);
+  }
+</style>

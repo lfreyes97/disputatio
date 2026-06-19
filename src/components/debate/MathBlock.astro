@@ -1,0 +1,20 @@
+---
+// Wrapper explícito para bloques de lógica/matemáticas en MDX.
+// Uso: <MathBlock>$$forall x (P(x) -> Q(x))$$</MathBlock>
+// El $$...$$ dentro del slot es procesado por remark-math + rehype-typst.
+---
+<div class="math-block">
+  <slot />
+</div>
+
+<style is:global>
+  /* Cancela el doble wrapper cuando el rehype plugin también actúa */
+  .math-block .math-block {
+    border: none;
+    padding: 0;
+    background: transparent;
+    margin-block: 0;
+    border-radius: 0;
+    overflow-x: visible;
+  }
+</style>

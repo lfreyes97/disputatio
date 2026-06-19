@@ -1,0 +1,26 @@
+---
+interface Props {
+  letra: string;
+}
+const { letra } = Astro.props;
+---
+
+<div class="letra-badge" data-letra={letra}>{letra}</div>
+
+<style>
+  .letra-badge {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border-radius: 50%;
+    border: 2px solid var(--postura-border-strong, var(--border));
+    flex-shrink: 0;
+    color: var(--postura-color, var(--text-secondary));
+    background: var(--postura-bg, var(--surface));
+  }
+</style>

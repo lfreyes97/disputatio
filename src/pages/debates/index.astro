@@ -1,0 +1,157 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getDebates } from '../../utils/debates';
+
+const debates = await getDebates();
+---
+
+<Layout title="Debates — Disputatio" description="Explora y participa en debates escritos.">
+  <main>
+    <section class="hero">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-badge">Disputatio</span>
+      </div>
+      <h1 class="hero-title">Debates</h1>
+      <p class="hero-subtitle">
+        Argumentos escritos, posturas encontradas. Explora los debates activos.
+      </p>
+    </section>
+
+    <section class="debates-list">
+      {debates.length === 0 && (
+        <p class="empty-state">Aún no hay debates publicados.</p>
+      )}
+
+      {debates.map(d => (
+        <a href={`/debate/${d.slug}`} class="debate-card">
+          <div class="debate-card-body">
+            <h2 class="debate-card-title">{d.titulo}</h2>
+            {d.descripcion && <p class="debate-card-desc">{d.descripcion}</p>}
+            <div class="debate-card-meta">
+              <span class="debate-date">{d.fecha}</span>
+              <span class="debate-rondas">{d.rondas.length} ronda{d.rondas.length !== 1 ? 's' : ''}</span>
+            </div>
+          </div>
+          <div class="debate-card-posturas">
+            {d.posturas.map(p => (
+              <span class="postura-badge" data-letra={p.letra}>{p.titulo}</span>
+            ))}
+          </div>
+        </a>
+      ))}
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .hero {
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .hero-eyebrow { margin-bottom: 1rem; }
+
+  .eyebrow-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-light);
+    border: 1px solid #C8DDB4;
+    padding: 0.3rem 0.75rem;
+    border-radius: 100px;
+  }
+
+  .hero-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .hero-subtitle {
+    font-size: clamp(0.9375rem, 2vw, 1.0625rem);
+    color: var(--text-secondary);
+    line-height: 1.7;
+    max-width: 52ch;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+  }
+
+  .debate-card {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    margin-bottom: 1rem;
+    transition: box-shadow var(--transition), border-color var(--transition), transform var(--transition);
+    cursor: pointer;
+  }
+
+  .debate-card:hover {
+    box-shadow: var(--shadow-hover);
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+
+  .debate-card-body { margin-bottom: 1rem; }
+
+  .debate-card-title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.375rem;
+    line-height: 1.3;
+  }
+
+  .debate-card-desc {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 0.75rem;
+  }
+
+  .debate-card-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .debate-card-posturas {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .postura-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.75rem;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-secondary);
+  }
+
+  .postura-badge[data-letra] {
+    border-color: var(--postura-border);
+    background: var(--postura-bg);
+    color: var(--postura-color);
+  }
+</style>

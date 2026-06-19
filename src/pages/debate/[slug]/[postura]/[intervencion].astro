@@ -1,0 +1,60 @@
+---
+import IntervencionLayout from '../../../../layouts/IntervencionLayout.astro';
+import { getDebate, getIntervenciones, formatTipo } from '../../../../utils/debates';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const ponencias = await getCollection('debate', (e: any) => e.data.entryType === 'ponencia');
+  return ponencias.map((e: any) => ({
+    params: { slug: e.data.debate, postura: e.data.postura, intervencion: e.data.intervencion },
+  }));
+}
+
+const { slug, postura, intervencion } = Astro.params;
+const debate = await getDebate(slug!);
+
+if (!debate) return Astro.redirect('/debates', 404);
+
+const entries = await getCollection(
+  'debate',
+  (e: any) =>
+    e.data.entryType === 'ponencia' &&
+    e.data.debate === slug &&
+    e.data.postura === postura &&
+    e.data.intervencion === intervencion,
+);
+const entry = entries[0];
+
+if (!entry) return Astro.redirect(`/debate/${slug}/${postura}`, 404);
+
+const { Content, headings } = await render(entry);
+const inv = entry.data as any;
+
+const todasIntervenciones = await getIntervenciones(slug!);
+const posturaIntervenciones = todasIntervenciones.filter(i => i.postura === postura);
+const idx = posturaIntervenciones.findIndex(i => i.intervencion === intervencion);
+const prev = idx > 0 ? posturaIntervenciones[idx - 1] : null;
+const next = idx < posturaIntervenciones.length - 1 ? posturaIntervenciones[idx + 1] : null;
+
+const posturaMeta = debate.posturas.find((p: any) => p.letra === postura);
+const otraPostura = debate.posturas.find((p: any) => p.letra !== postura);
+---
+
+<IntervencionLayout
+  title={`${formatTipo(inv.tipo, inv.titulo)} — ${posturaMeta?.titulo ?? postura} — ${debate.titulo}`}
+  description={debate.descripcion}
+  slug={slug!}
+  debateTitulo={debate.titulo}
+  postura={postura!}
+  posturaTitulo={posturaMeta?.titulo}
+  intervencionActual={intervencion!}
+  tipo={inv.tipo}
+  invTitulo={inv.titulo}
+  otraPostura={otraPostura}
+  todasIntervenciones={todasIntervenciones}
+  headings={headings}
+  prev={prev}
+  next={next}
+>
+  <Content />
+</IntervencionLayout>

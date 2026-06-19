@@ -1,0 +1,105 @@
+---
+interface Props {
+  id: string;
+  autor?: string;
+  fuente?: string;
+}
+const { id, autor, fuente } = Astro.props;
+---
+
+<blockquote class="cita" id={id}>
+  <div class="cita-content">
+    <slot />
+  </div>
+  {(autor || fuente) && (
+    <footer class="cita-attr">
+      {autor && <cite class="cita-autor">{autor}</cite>}
+      {autor && fuente && <span class="cita-sep">,</span>}
+      {fuente && <span class="cita-fuente">{fuente}</span>}
+    </footer>
+  )}
+  <a class="cita-permalink" href={`#${id}`} aria-label="Enlace permanente a esta cita">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+    </svg>
+  </a>
+</blockquote>
+
+<style>
+  .cita {
+    position: relative;
+    border-left: 3px solid var(--accent);
+    margin: 1.5rem 0;
+    padding: 1rem 1.25rem;
+    background: var(--accent-light);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    scroll-margin-top: calc(56px + 1rem);
+  }
+
+  .cita:target {
+    border-left-color: var(--accent-mid);
+    background: #E8F0DE;
+    outline: 2px solid var(--accent-light);
+    outline-offset: 3px;
+  }
+
+  .cita-content {
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    color: var(--text-secondary);
+    font-style: italic;
+  }
+
+  .cita-content :global(p) {
+    margin: 0;
+    font-size: inherit;
+    color: inherit;
+    line-height: inherit;
+  }
+
+  .cita-content :global(p + p) {
+    margin-top: 0.75rem;
+  }
+
+  .cita-attr {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.625rem;
+    font-size: 0.75rem;
+    font-style: normal;
+    color: var(--text-muted);
+  }
+
+  .cita-autor {
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-style: normal;
+  }
+
+  .cita-fuente { color: var(--text-muted); }
+
+  .cita-permalink {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity var(--transition);
+    padding: 0.25rem;
+    border-radius: var(--radius-sm);
+    line-height: 0;
+  }
+
+  .cita:hover .cita-permalink,
+  .cita:target .cita-permalink {
+    opacity: 1;
+  }
+
+  .cita-permalink:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+</style>

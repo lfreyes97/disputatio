@@ -1,0 +1,87 @@
+---
+entryType: ponencia
+debate: regulacion-redes
+postura: B
+intervencion: apertura
+tipo: apertura
+orden: 2
+titulo: "Apertura"
+---
+
+import Cita from '../../../components/debate/Cita.astro';
+
+## Términos y definiciones
+
+Establezco los términos que usaré, algunos distintos a los de la postura contraria:
+
+- **Regulación estatal de contenido**: toda ley que obligue a plataformas a eliminar, bloquear o penalizar categorías de expresión definidas por el estado.
+- **Censura**: supresión de expresión legítima mediante presión legal o económica — *incluye* el sobre-bloqueo causado por marcos regulatorios que generan incentivos perversos.
+- **Libertad de expresión**: derecho fundamental que incluye el derecho a recibir información sin filtros estatales arbitrarios[^1].
+
+**Distinción crítica**: aceptar que cierto contenido es dañino no implica que la solución sea la intervención estatal.
+
+## Exposición de postura
+
+Toda regulación estatal de contenido crea incentivos para la censura, independientemente de las intenciones del legislador[^2]. Las plataformas, bajo presión de multas millonarias, eliminan contenido legal por precaución (*chilling effect*).
+
+<Cita id="arg-central-b" autor="Balkin, J." fuente="Yale Law Journal, 2018">
+  La regulación de plataformas no elimina el poder de censurar — lo desplaza
+  del mercado hacia el estado, que tiene incentivos estructuralmente peores
+  para ejercerlo con neutralidad.
+</Cita>
+
+El argumento en lógica proposicional:
+
+$$
+"RegEstatal"(p) -> "IncentivoCensura"(p)
+$$
+
+$$
+"IncentivoCensura"(p) -> diamond "SobreBloqueo"(p)
+$$
+
+$$
+therefore "RegEstatal"(p) -> diamond "SobreBloqueo"(p)
+$$
+
+La conclusión es modal: la regulación *posibilita* el sobre-bloqueo con probabilidad no despreciable, y eso es suficiente para rechazarla como política pública[^3].
+
+## Ejemplo ilustrativo
+
+La NetzDG alemana, presentada por el lado contrario como caso de éxito, ilustra exactamente el problema:
+
+- En 2019, Twitter eliminó una cuenta satírica de la CDU por "contenido ofensivo" — restaurada solo tras presión pública[^4]
+- Amnistía Internacional documentó eliminación de testimonios de víctimas de crímenes de guerra considerados "incitación al odio"
+- El propio relator especial de la ONU para libertad de expresión criticó la ley por incompatible con estándares internacionales
+
+Esto demuestra: $"NetzDG" -> "SobreBloqueo"("Empírico")$ — el caso supuestamente exitoso confirma la predicción teórica.
+
+## Alternativas propuestas
+
+La regulación no es la única opción. Propongo:
+
+1. **Interoperabilidad obligatoria** — permite que usuarios migren entre plataformas con sus datos y contactos, creando competencia real
+2. **Educación mediática institucional** — financiada públicamente, sin control estatal del mensaje
+3. **Transparencia algorítmica** — auditorías independientes de sistemas de recomendación, sin obligación de eliminar contenido
+
+## Preguntas para refutación
+
+1. ¿Puedes citar un caso donde una democracia liberal reguló el "contenido dañino" sin que surgiera sobre-bloqueo documentado?
+2. ¿Qué mecanismo específico garantiza que el órgano estatal que define "contenido dañino" no sea capturado por el gobierno de turno?
+3. ¿Por qué la solución es regulación en vez de responsabilidad civil directa de las plataformas por daños concretos y probados?
+
+## Referencias
+
+<div class="biblio">
+
+1. Balkin, J. M. (2018). *Free Speech in the Algorithmic Society*. Yale Law Journal, 51(3).
+2. Masnick, M. (2019). *The Fosta/Sesta Debacle*. Techdirt Policy Papers.
+3. UN Special Rapporteur on Freedom of Expression. (2018). *Report A/73/348*. United Nations.
+4. Kaye, D. (2019). *Speech Police: The Global Struggle to Govern the Internet*. Columbia Global Reports.
+
+</div>
+
+[^1]: Art. 19 PIDCP: "toda persona tiene derecho a la libertad de expresión; este derecho comprende la libertad de buscar, recibir y difundir informaciones e ideas de toda índole."
+[^2]: El mecanismo es independiente de la intención: basta con que la sanción por falso negativo (no eliminar contenido ilegal) sea mayor que por falso positivo (eliminar contenido legal).
+[^3]: Usando lógica modal: $square$ = necesariamente, $diamond$ = posiblemente. La regulación no *necesariamente* produce censura, pero *posibilita* un estado de cosas donde ocurre con probabilidad sistémica.
+[^4]: Documentado por Netzpolitik.org, enero 2019. La cuenta @chrisluehmann fue suspendida por 12 horas.

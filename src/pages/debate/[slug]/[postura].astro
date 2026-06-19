@@ -1,0 +1,149 @@
+---
+import DebateLayout from '../../../layouts/DebateLayout.astro';
+import PosturaNav from '../../../components/PosturaNav.astro';
+import LetraBadge from '../../../components/LetraBadge.astro';
+import { getDebate, getIntervenciones, formatTipo } from '../../../utils/debates';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const ponencias = await getCollection('debate', (e: any) => e.data.entryType === 'ponencia');
+  const slugs = [...new Set(ponencias.map((e: any) => `${e.data.debate}/${e.data.postura}`))] as string[];
+  return slugs.map(s => {
+    const [slug, postura] = s.split('/');
+    return { params: { slug, postura } };
+  });
+}
+
+const { slug, postura } = Astro.params;
+const debate = await getDebate(slug!);
+
+if (!debate) {
+  return Astro.redirect('/debates', 404);
+}
+
+const intervenciones = await getIntervenciones(slug!, postura);
+const posturaMeta = debate.posturas.find(p => p.letra === postura);
+
+if (!posturaMeta && intervenciones.length === 0) {
+  return Astro.redirect(`/debate/${slug}`, 404);
+}
+
+const otraPostura = debate.posturas.find(p => p.letra !== postura);
+---
+
+<DebateLayout
+  title={`${posturaMeta?.titulo ?? postura} — ${debate.titulo}`}
+  description={debate.descripcion}
+>
+  <PosturaNav
+    backHref={`/debate/${slug}`}
+    backLabel={debate.titulo}
+    otraPostura={otraPostura
+      ? { letra: otraPostura.letra, titulo: otraPostura.titulo, href: `/debate/${slug}/${otraPostura.letra}` }
+      : undefined}
+  />
+
+  <header class="ponencia-header" data-letra={postura}>
+    <LetraBadge letra={postura} />
+    <h1 class="ponencia-titulo">{posturaMeta?.titulo}</h1>
+  </header>
+
+  <section class="intervenciones-list" data-letra={postura}>
+    {intervenciones.map((inv, i) => (
+      <a href={`/debate/${slug}/${postura}/${inv.intervencion}`} class="intervencion-card">
+        <div class="intervencion-num">{i + 1}</div>
+        <div class="intervencion-info">
+          <span class="intervencion-tipo">{formatTipo(inv.tipo, inv.titulo)}</span>
+          {inv.titulo && <span class="intervencion-titulo-text">{inv.titulo}</span>}
+        </div>
+        <svg class="intervencion-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18l6-6-6-6"/>
+        </svg>
+      </a>
+    ))}
+  </section>
+</DebateLayout>
+
+<style>
+  .ponencia-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ponencia-titulo {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .intervenciones-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .intervencion-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: box-shadow var(--transition), border-color var(--transition), transform var(--transition);
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .intervencion-card:hover {
+    box-shadow: var(--shadow-hover);
+    border-color: var(--postura-border, var(--border-strong));
+    transform: translateY(-1px);
+  }
+
+  .intervencion-num {
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--postura-color, var(--accent));
+    background: var(--postura-bg, var(--accent-light));
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .intervencion-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .intervencion-tipo {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .intervencion-titulo-text {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .intervencion-arrow {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    transition: transform var(--transition);
+  }
+  .intervencion-card:hover .intervencion-arrow {
+    transform: translateX(2px);
+    color: var(--postura-color, var(--text-secondary));
+  }
+</style>
