@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@astrojs/mdx": "^4.2.0",
+    "@astrojs/vercel": "^10.0.8",
     "@myriaddreamin/rehype-typst": "^0.7.0",
     "@unocss/astro": "^66.7.0",
     "astro": "^6.4.7",
